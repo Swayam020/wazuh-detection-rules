@@ -6,6 +6,10 @@ MAP="$(dirname "$0")/../source/scrub-map.json"
 [[ -f "$MAP" ]] || { echo "leakcheck: $MAP missing (it is private, kept out of git)"; exit 2; }
 paths=("$@"); [[ ${#paths[@]} -gt 0 ]] || mapfile -t paths < <(git ls-files --cached --others --exclude-standard)
 [[ ${#paths[@]} -gt 0 ]] || { echo "leakcheck: nothing to check"; exit 0; }
+mapfile -t allow < <(jq -r '(.allow_paths // [])[]' "$MAP")   # files allowed to name the author, e.g. LICENSE
+for a in "${allow[@]}"; do for i in "${!paths[@]}"; do [[ "${paths[$i]}" == "$a" ]] && unset 'paths[i]'; done; done
+paths=("${paths[@]}")
+[[ ${#paths[@]} -gt 0 ]] || { echo "leakcheck: nothing to check"; exit 0; }
 terms=$(jq -r '(.replace | keys[]), (.check_only // [])[]' "$MAP")
 hits=0
 while IFS= read -r t; do
