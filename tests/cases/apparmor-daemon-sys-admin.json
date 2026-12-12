@@ -1,0 +1,8 @@
+{
+ "event": "events/apparmor-daemon-sys-admin.log",
+ "log_format": "syslog",
+ "location": "/var/log/syslog",
+ "expect_rule": "52002",
+ "expect_level": 3,
+ "note": "SYNTHETIC: the real event's format with profile/capability edited. Same capability from a non-sandbox profile: never suppressed, so stays at the stock level."
+}

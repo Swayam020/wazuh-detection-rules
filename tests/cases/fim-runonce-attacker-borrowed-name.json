@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-runonce-attacker-borrowed-name.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100119",
+ "expect_level": 3,
+ "note": "SYNTHETIC FIM event (decoded fields). An attacker can reuse the housekeeping value name. Design choice: it is logged at L3, not dropped at L0, so a record exists."
+}

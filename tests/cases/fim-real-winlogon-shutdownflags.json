@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-real-winlogon-shutdownflags.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100110",
+ "expect_level": 12,
+ "note": "Real FIM alert, scrubbed; replayed as its decoded fields (see tests/bridge.xml). KNOWN NOISE: ShutdownFlags changes at every shutdown but is not in 100118's churn list, so it fires L12. Candidate for 100118."
+}

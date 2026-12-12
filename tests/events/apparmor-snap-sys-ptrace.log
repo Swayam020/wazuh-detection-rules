@@ -1,0 +1,1 @@
+Dec 12 10:15:01 linux-ws01 kernel: audit: type=1400 audit(1797070501.123:4242): apparmor="DENIED" operation="capable" class="cap" profile="snap.example-app.example-app" pid=31337 comm="example-app" capability=19  capname="sys_ptrace"

@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_added",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows Defender\\Exclusions\\Paths",
+ "value_name": "C:\\Users\\Public",
+ "value_type": "REG_DWORD"
+}

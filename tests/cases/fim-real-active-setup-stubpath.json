@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-real-active-setup-stubpath.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100115",
+ "expect_level": 3,
+ "note": "Real FIM alert, scrubbed; replayed as its decoded fields (see tests/bridge.xml). Active Setup StubPath changed by a browser update -> logged low."
+}

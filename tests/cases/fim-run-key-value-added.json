@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-run-key-value-added.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100110",
+ "expect_level": 12,
+ "note": "SYNTHETIC FIM event (decoded fields). New Run value: classic persistence."
+}

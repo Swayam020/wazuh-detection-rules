@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-winlogon-perfcounter.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100118",
+ "expect_level": 0,
+ "note": "SYNTHETIC FIM event (decoded fields). Logoff perf-counter churn inside Winlogon -> suppressed."
+}

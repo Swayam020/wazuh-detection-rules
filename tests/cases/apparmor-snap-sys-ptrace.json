@@ -1,0 +1,8 @@
+{
+ "event": "events/apparmor-snap-sys-ptrace.log",
+ "log_format": "syslog",
+ "location": "/var/log/syslog",
+ "expect_rule": "100146",
+ "expect_level": 10,
+ "note": "SYNTHETIC: the real event's format with profile/capability edited. sys_ptrace from a sandbox -> re-escalated."
+}

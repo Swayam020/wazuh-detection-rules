@@ -1,0 +1,27 @@
+<!--
+  AppArmor denials on Linux desktops (stock rules 52000 group / 52002 DENIED), Wazuh 4.14.
+
+  Snap, Flatpak and unprivileged-user-namespace sandboxes are denied things constantly, by design:
+  that is the sandbox working. One category rule suppresses all of them instead of one rule per
+  application. A child re-escalates when the denied request is a capability that only makes sense
+  for breaking out of a sandbox or escalating privilege.
+  Denials from any other profile (system daemons, custom profiles) stay visible at the stock level.
+-->
+<group name="apparmor,local,">
+
+  <rule id="100145" level="0">
+    <if_sid>52000,52002</if_sid>
+    <match type="pcre2">profile="(snap[.\-]|flatpak|unprivileged_userns)</match>
+    <description>AppArmor DENIED - benign sandbox confinement (snap/flatpak/userns), suppressed</description>
+    <group>noise-suppression,</group>
+  </rule>
+
+  <rule id="100146" level="10">
+    <if_sid>100145</if_sid>
+    <match type="pcre2">capname="(sys_admin|sys_module|sys_ptrace|sys_rawio|bpf|dac_override|dac_read_search)"</match>
+    <description>AppArmor DENIED - sandbox requested dangerous capability: possible escape/privesc</description>
+    <mitre><id>T1611</id><id>T1068</id></mitre>
+    <group>privilege_escalation,</group>
+  </rule>
+
+</group>

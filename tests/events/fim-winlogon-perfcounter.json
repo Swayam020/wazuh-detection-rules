@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_modified",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+ "value_name": "LastLogOffEndTimePerfCounter",
+ "value_type": "REG_QWORD"
+}

@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-unrelated-app-setting.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "199011",
+ "expect_level": 0,
+ "note": "SYNTHETIC FIM event (decoded fields). Ordinary app setting outside any persistence location -> L0 baseline (bridge 199011 = stock 750)."
+}

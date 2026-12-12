@@ -1,0 +1,8 @@
+{
+ "event": "events/apparmor-real-daemon-denial.log",
+ "log_format": "syslog",
+ "location": "/var/log/syslog",
+ "expect_rule": "52002",
+ "expect_level": 3,
+ "note": "Real event, scrubbed. cupsd is not a sandbox profile: the denial stays visible at the stock level."
+}

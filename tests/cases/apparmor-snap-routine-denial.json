@@ -1,0 +1,8 @@
+{
+ "event": "events/apparmor-snap-routine-denial.log",
+ "log_format": "syslog",
+ "location": "/var/log/syslog",
+ "expect_rule": "100145",
+ "expect_level": 0,
+ "note": "SYNTHETIC: the real event's format with profile/capability edited. Snap sandbox denied a routine capability -> suppressed."
+}

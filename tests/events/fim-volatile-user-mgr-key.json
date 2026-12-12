@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_added",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon\\VolatileUserMgrKey\\1\\S-1-5-21-1111111111-2222222222-333333333-1001",
+ "value_name": "OwnerSid",
+ "value_type": "REG_SZ"
+}

@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_key_modified",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+ "value_name": "",
+ "value_type": "REG_SZ"
+}
