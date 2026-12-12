@@ -1,0 +1,36 @@
+{
+ "win": {
+  "system": {
+   "providerName": "Microsoft-Windows-Security-Auditing",
+   "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+   "eventID": "4688",
+   "version": "2",
+   "level": "0",
+   "task": "13312",
+   "opcode": "0",
+   "keywords": "0x8020000000000000",
+   "systemTime": "2026-06-30T04:47:00.1700153Z",
+   "eventRecordID": "12920161",
+   "processID": "4",
+   "threadID": "3112",
+   "channel": "Security",
+   "computer": "WS-EXAMPLE01",
+   "severityValue": "AUDIT_SUCCESS"
+  },
+  "eventdata": {
+   "subjectUserSid": "S-1-5-18",
+   "subjectUserName": "WS-EXAMPLE01$",
+   "subjectDomainName": "WORKGROUP",
+   "subjectLogonId": "0x3e7",
+   "newProcessId": "0x14b4",
+   "newProcessName": "C:\\\\Program Files (x86)\\\\Google\\\\GoogleUpdater\\\\150.0.7863.0\\\\updater.exe",
+   "tokenElevationType": "%%1936",
+   "processId": "0x30c",
+   "commandLine": "\\\"C:\\\\Program Files (x86)\\\\Google\\\\GoogleUpdater\\\\150.0.7863.0\\\\updater.exe\\\" --system --windows-service --service=update-internal",
+   "targetUserSid": "S-1-0-0",
+   "targetLogonId": "0x0",
+   "parentProcessName": "C:\\\\Windows\\\\System32\\\\services.exe",
+   "mandatoryLabel": "S-1-16-16384"
+  }
+ }
+}

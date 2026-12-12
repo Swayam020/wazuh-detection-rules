@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-rundll32-system-dll.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100305",
+ "expect_level": 3,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. Normal rundll32 use: no L12, but rundll32 is dual-use so it is not suppressed either."
+}

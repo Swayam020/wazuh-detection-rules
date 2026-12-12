@@ -26,6 +26,10 @@ def process(event, log_format, location):
 if __name__ == "__main__":
     log_format, location, path = sys.argv[1:4]
     event = open(path).read().strip()
+    try:  # event files are pretty-printed for review; logtest takes one line
+        event = json.dumps(json.loads(event), separators=(",", ":"))
+    except ValueError:
+        pass  # plain-text log line
     reply = process(event, log_format, location)
     if reply.get("error"):
         sys.exit(f"logtest error: {reply}")

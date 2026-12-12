@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-shadowing-explorer-encoded-powershell.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100301",
+ "expect_level": 12,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. Regression for the shadowing bug: powershell.exe sits in System32 and its parent is explorer.exe, so the old benign-path suppressor silenced it at L0. Must stay L12."
+}

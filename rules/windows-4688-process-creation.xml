@@ -1,0 +1,126 @@
+<!--
+  Windows process creation (Security event 4688), Wazuh 4.14.
+  Chains off stock rule 67027 (4688, AUDIT_SUCCESS).
+
+  Design: every rule is a child of 67027 or of the floor rule 100305, never a free-standing sibling
+  that has to "win" against another sibling. Detections (L12) are checked first; anything they don't
+  match falls to the L3 floor, and benign classes are children of the floor that override it to L0.
+  A suppressor can therefore only silence events that already failed every detection.
+
+  Dual-use binaries (shells, LOLBins, admin tools) are never suppressed by path alone: they are
+  name-excluded from the general suppressor and stay visible on the floor.
+-->
+<group name="windows,process_creation,custom_4688,">
+
+  <!-- ============ DETECTIONS (L12) ============ -->
+
+  <!-- Office application spawned a shell or script host (macro malware). -->
+  <rule id="100300" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)(winword|excel|outlook|powerpnt)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(cmd|powershell|pwsh|wscript|cscript|mshta|certutil|rundll32|regsvr32|bitsadmin)[.]exe$</field>
+    <description>Office application spawned a shell/interpreter (possible macro malware)</description>
+    <mitre><id>T1059</id><id>T1204.002</id></mitre>
+    <group>attack.execution,process_creation,</group>
+  </rule>
+
+  <!-- PowerShell with encoded or obfuscated arguments. -->
+  <rule id="100301" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(powershell|pwsh)[.]exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)-encodedcommand|-enc\b|frombase64string|hidden.*bypass|-nop\b</field>
+    <description>PowerShell launched with encoded/obfuscated arguments</description>
+    <mitre><id>T1059.001</id><id>T1027</id></mitre>
+    <group>attack.execution,defense_evasion,</group>
+  </rule>
+
+  <!-- LOLBin with suspicious arguments: URL, script, scriptlet, encoded payload, or a DLL loaded
+       from a user-writable directory. A DLL by bare name or under \Windows\ is rundll32's normal
+       calling convention, so DLLs are judged by location, not by extension.
+       \biex\b: a bare "iex" also matched inside "msiexec" and fired L12 on every MSI install.
+       Accepted gap: a bare-named DLL run from the current working directory. -->
+  <rule id="100303" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(mshta|certutil|regsvr32|rundll32|bitsadmin|wscript|cscript|msiexec|msbuild)[.]exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)http|urlcache|scrobj|/u\s|/i:|frombase64string|\biex\b|invoke-|[.]js|[.]vbs|[.]ps1|\\+(Users|Temp|Public|Downloads|Roaming|AppData|ProgramData)\\+[^,"]*[.]dll</field>
+    <description>LOLBin executed with suspicious arguments (living-off-the-land)</description>
+    <mitre><id>T1218</id></mitre>
+    <group>defense_evasion,execution,</group>
+  </rule>
+
+  <!-- ============ FLOOR (L3) and its children ============ -->
+
+  <!-- Every process creation no detection matched. Children below override it deterministically. -->
+  <rule id="100305" level="3">
+    <if_sid>67027</if_sid>
+    <options>no_full_log</options>
+    <description>Process created (success) - unclassified</description>
+    <group>process_creation,unclassified,</group>
+  </rule>
+
+  <!-- Launch from a user-writable path. Eventchannel values carry doubled backslashes,
+       so \\+ (one or more) is used at every path junction. -->
+  <rule id="100302" level="3">
+    <if_sid>100305</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:AppData|Downloads|PerfLogs)\\+|\\+Users\\+Public\\+|\\+Windows\\+Temp\\+</field>
+    <options>no_full_log</options>
+    <description>Process executed from user-writable path (AppData/Downloads/PerfLogs/Public/Windows-Temp) - review</description>
+    <mitre><id>T1027</id></mitre>
+    <group>defense_evasion,process_creation,</group>
+  </rule>
+
+  <!-- Known user-scope apps at their exact install paths. The same file name anywhere else
+       (e.g. Downloads\Teams.exe) does not match and stays at 100302. -->
+  <rule id="100307" level="0">
+    <if_sid>100302</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+appdata\\+(?:local\\+microsoft\\+teams\\+(?:current\\+teams|update)[.]exe|roaming\\+zoom\\+bin\\+zoom[.]exe|local\\+webex\\+webexhost[.]exe|local\\+slack\\+(?:app-[^\\"]*\\+)?slack[.]exe|local\\+slack\\+update[.]exe|local\\+discord\\+(?:app-[^\\"]*\\+)?(?:discord|update)[.]exe|roaming\\+spotify\\+spotify[.]exe|local\\+microsoft\\+onedrive\\+(?:[^\\"]*\\+)?onedrive[.]exe)$</field>
+    <options>no_full_log</options>
+    <description>Known legit user-scope app (Teams/Zoom/WebEx/Slack/Discord/Spotify/OneDrive) (suppressed)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+
+  <!-- General suppressor: trusted non-user-writable path AND not a dual-use binary. The path is
+       the allowlist. No commandLine condition on purpose: agents without command-line auditing omit
+       the field, and Wazuh fails a rule that references an absent field, even with negate="yes". -->
+  <rule id="100304" level="0">
+    <if_sid>100305</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)^"?[a-z]:\\+(?:(?:windows\\+(?:system32|syswow64|winsxs|servicing|microsoft[.]net|systemapps|immersivecontrolpanel|uus)|program files(?: \(x86\))?|programdata\\+microsoft\\+windows defender)\\+|windows\\+explorer[.]exe$)</field>
+    <field name="win.eventdata.newProcessName" negate="yes" type="pcre2">(?i)\\+(?:powershell|pwsh|cmd|wscript|cscript|mshta|certutil|rundll32|regsvr32|bitsadmin|msbuild|installutil|regsvcs|regasm|msiexec|net|net1|reg|sc|schtasks|wmic|wevtutil|auditpol|secedit|netstat|whoami|nltest|systeminfo|tasklist|quser|bcdedit|vssadmin|mofcomp|cmstp|odbcconf|mavinject|xwizard|forfiles|pcalua|hh|ieexec)[.]exe$</field>
+    <options>no_full_log</options>
+    <description>Benign process: trusted signed/system path, non-dual-use (suppressed)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+
+  <!-- The Wazuh agent's own SCA / self-monitoring children. secedit is deliberately NOT listed:
+       it goes through 100309 so that policy writes re-escalate in 100310. With secedit here, this
+       sibling won and silenced "secedit /configure" launched by the agent. -->
+  <rule id="100308" level="0">
+    <if_sid>100305</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+(?:wazuh-agent|ossec-agent)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:powershell|pwsh|wmic|auditpol|wevtutil|netstat|net1?|reg|cscript|wscript|cmd)[.]exe$</field>
+    <options>no_full_log</options>
+    <description>Wazuh SCA/self-monitoring child process (suppressed)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+
+  <!-- secedit from the SCA chain: suppress, then re-escalate policy writes in 100310.
+       No commandLine condition here for the absent-field reason above. secedit from any
+       other parent (e.g. cmd) does not match and stays on the floor. -->
+  <rule id="100309" level="0">
+    <if_sid>100305</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\+(?:powershell|pwsh|wazuh-agent|ossec-agent)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\+(?:system32|syswow64)\\+secedit[.]exe$</field>
+    <options>no_full_log</options>
+    <description>secedit via SCA chain (suppressed; policy writes re-escalate via 100310)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+
+  <rule id="100310" level="10">
+    <if_sid>100309</if_sid>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)/(?:configure|import|db)\b</field>
+    <description>secedit policy WRITE (/configure|/import) - possible security-policy tampering</description>
+    <mitre><id>T1562.001</id></mitre>
+    <group>defense_evasion,process_creation,</group>
+  </rule>
+
+</group>

@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-mshta-iex-word.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100303",
+ "expect_level": 12,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. True positive for \\biex\\b: 'iex' as a word still fires."
+}

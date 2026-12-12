@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-secedit-sca-export.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100309",
+ "expect_level": 0,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. secedit read-only export from the SCA chain -> suppressed."
+}

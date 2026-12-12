@@ -1,3 +1,0 @@
-{"event": "events/example-4688-svchost.json", "log_format": "json", "location": "EventChannel",
- "expect_rule": "199001", "expect_level": 3,
- "note": "Harness self-test: a real (scrubbed) 4688 event reaches the test bridge. Delete once real cases exist."}
