@@ -17,19 +17,25 @@ hiding attacks. Rule 100304 silenced "a program in System32 started by a normal 
 which the detection rule 100301 rates at level 12, was silenced at level 0. Nothing failed and nothing
 logged an error. The alert just never existed.
 
-Two things made it hard to see. Wazuh does not reliably decide between two sibling rules that both match
-an event, so the order in the file did not protect the detection. And the suppressor looked correct on
-its own: every condition in it was true.
+Two things made it hard to see. The suppressor looked correct on its own: every condition in it was true.
+And the cause was a Wazuh behaviour that is easy to miss. When two rules with the same parent both match an
+event, Wazuh does not take the first one in the file. Measured on 4.14 (and pinned in `tests/precedence.xml`):
 
-## The fix: one tree instead of competing rules
+1. a **level-0** rule always wins, wherever it sits and whatever the other rule's level;
+2. otherwise the **higher level** wins;
+3. at equal level, the rule defined **first** wins.
 
-Every rule is now a child of the stock 4688 rule or of one floor rule:
+The suppressor (level 0) and the detection (level 12) had the same parent, so the suppressor won every time.
 
-1. **Detections first** (level 12): Office spawning a shell, encoded PowerShell, LOLBins with suspicious arguments.
-2. **Floor** (level 3): every process that no detection matched.
+## The fix: suppressors live under the floor, never next to a detection
+
+1. **Detections** (level 12): Office spawning a shell, encoded PowerShell, LOLBins with suspicious arguments.
+2. **Floor** (level 3): every process that no detection matched. It has the same parent as the detections and
+   loses to them by level.
 3. **Benign classes are children of the floor** and override it to level 0.
 
-A suppressor can now only silence an event that has already failed every detection. Dual-use binaries
+Because no level-0 rule shares a parent with a detection, a suppressor can only silence an event that has
+already failed every detection. Dual-use binaries
 (shells, `rundll32`, `certutil`, `reg`, `schtasks`, ...) are never suppressed by path, so they stay visible
 on the floor even when no detection fires.
 
@@ -48,7 +54,8 @@ subset as a child, so the escalation always wins.
 | current | **level 12** | **level 3** | **level 0** |
 
 Porting the rules into this suite found one more case of the same bug: the rule that hides the Wazuh agent's own
-checks also matched `secedit`, so a security-policy write launched by the agent never reached its alert (100310).
+checks also matched `secedit`. It and the `secedit` rule are both level 0 under the floor, so the one defined first
+won, and a security-policy write launched by the agent never reached its alert (100310).
 `tests/cases/4688-secedit-agent-configure.json` failed, and the fix is in this repo.
 
 ## Known gaps (kept as passing tests so they stay visible)
@@ -74,7 +81,7 @@ Windows event-channel and registry events use decoders that are built into Wazuh
 plain JSON. `tests/bridge.xml` adds test-only stand-ins for those stock parent rules, and `run.sh` points the rules at
 them inside the container. The files in `rules/` are exactly what would be deployed.
 
-Two Wazuh behaviours this suite runs into:
+Other Wazuh behaviours this suite runs into:
 - Rule files load in filename order across all rule directories, so a custom file named `000-*.xml` loads before the
   stock categories and every rule in it is silently ignored.
 - A rule that references a field the event does not have never matches, even with `negate="yes"`.

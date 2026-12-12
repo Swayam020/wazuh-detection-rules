@@ -15,6 +15,7 @@ work=$(mktemp -d); trap cleanup EXIT
 # 1. throwaway copy of rules/ with bridge ids appended to if_sid lists that name a bridged parent
 mkdir -p "$work/rules"
 cp tests/bridge.xml "$work/rules/1000-test-bridge.xml"
+cp tests/precedence.xml "$work/rules/1001-test-precedence.xml"
 shopt -s nullglob
 for f in "${RULES_DIR:-rules}"/*.xml; do cp "$f" "$work/rules/"; done
 while IFS=$'\t' read -r parent bridge; do

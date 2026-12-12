@@ -1,0 +1,8 @@
+{
+ "event": "events/precedence-tie.log",
+ "log_format": "syslog",
+ "location": "stdin",
+ "expect_rule": "199521",
+ "expect_level": 6,
+ "note": "Test-only rules in tests/precedence.xml. Rule 3: at equal level the first-defined sibling wins. This is how 100308 beat 100309 for secedit."
+}

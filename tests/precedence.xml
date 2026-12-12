@@ -1,0 +1,17 @@
+<!-- TEST-ONLY. Pins how Wazuh 4.14 picks between sibling rules (same parent) that all match one event.
+     Measured 12 Dec 2026, and every rule file in rules/ depends on it:
+       1. a level-0 sibling always wins, wherever it sits in the file and whatever the other's level
+       2. otherwise the higher level wins, wherever it sits in the file
+       3. at equal level, the one defined first wins
+     The cases in tests/cases/precedence-*.json fail if a Wazuh upgrade changes this. -->
+<group name="test_precedence,">
+  <!-- rule 2: higher level defined second still wins -->
+  <rule id="199501" level="5"><if_sid>5710</if_sid><match>precedence-level</match><description>PRECEDENCE: L5 defined first</description></rule>
+  <rule id="199502" level="7"><if_sid>5710</if_sid><match>precedence-level</match><description>PRECEDENCE: L7 defined second</description></rule>
+  <!-- rule 1: level 0 defined second beats level 12 -->
+  <rule id="199511" level="12"><if_sid>5710</if_sid><match>precedence-zero</match><description>PRECEDENCE: L12 defined first</description></rule>
+  <rule id="199512" level="0"><if_sid>5710</if_sid><match>precedence-zero</match><description>PRECEDENCE: L0 defined second</description></rule>
+  <!-- rule 3: equal level, first defined wins -->
+  <rule id="199521" level="6"><if_sid>5710</if_sid><match>precedence-tie</match><description>PRECEDENCE: L6 defined first</description></rule>
+  <rule id="199522" level="6"><if_sid>5710</if_sid><match>precedence-tie</match><description>PRECEDENCE: L6 defined second</description></rule>
+</group>

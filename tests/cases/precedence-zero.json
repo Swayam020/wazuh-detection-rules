@@ -1,0 +1,8 @@
+{
+ "event": "events/precedence-zero.log",
+ "log_format": "syslog",
+ "location": "stdin",
+ "expect_rule": "199512",
+ "expect_level": 0,
+ "note": "Test-only rules in tests/precedence.xml. Rule 1: a level-0 sibling beats a level-12 sibling defined before it. This is how the July suppressor silenced a level-12 detection."
+}

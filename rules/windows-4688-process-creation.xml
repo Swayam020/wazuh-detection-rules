@@ -2,9 +2,12 @@
   Windows process creation (Security event 4688), Wazuh 4.14.
   Chains off stock rule 67027 (4688, AUDIT_SUCCESS).
 
-  Design: every rule is a child of 67027 or of the floor rule 100305, never a free-standing sibling
-  that has to "win" against another sibling. Detections (L12) are checked first; anything they don't
-  match falls to the L3 floor, and benign classes are children of the floor that override it to L0.
+  Design rests on how Wazuh picks between sibling rules that both match (measured, pinned in
+  tests/precedence.xml): a level-0 sibling always wins, otherwise the higher level wins, ties go to
+  the first defined. So:
+  - The detections (L12) and the floor 100305 (L3) are siblings under 67027: the detections win by level.
+  - Every suppressor (L0) is a child of the floor, never a sibling of a detection. An L0 sibling of a
+    detection would always beat it; that was the July shadowing bug.
   A suppressor can therefore only silence events that already failed every detection.
 
   Dual-use binaries (shells, LOLBins, admin tools) are never suppressed by path alone: they are

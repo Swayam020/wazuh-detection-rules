@@ -1,0 +1,8 @@
+{
+ "event": "events/precedence-level.log",
+ "log_format": "syslog",
+ "location": "stdin",
+ "expect_rule": "199502",
+ "expect_level": 7,
+ "note": "Test-only rules in tests/precedence.xml. Rule 2: the higher level wins even when defined second."
+}
