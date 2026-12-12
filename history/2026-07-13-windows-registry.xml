@@ -1,0 +1,87 @@
+<!-- Rules as of 13 Jul 2026 morning (594 still in 100110's if_sid). Historical version, kept to reproduce the regression. NOT for deployment. -->
+<group name="noise-suppression,local,">
+
+  <rule id="594" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_modified</decoded_as>
+    <description>Registry key change - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+
+  <rule id="750" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_modified</decoded_as>
+    <description>Registry value change - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+  <rule id="598" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_added</decoded_as>
+    <description>Registry key added - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+
+  <rule id="752" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_added</decoded_as>
+    <description>Registry value added - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+  <rule id="597" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_deleted</decoded_as>
+    <description>Registry key deleted - baseline suppressed (escalates via 100117)</description>
+  </rule>
+
+  <rule id="751" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_deleted</decoded_as>
+    <description>Registry value deleted - baseline suppressed (escalates via 100117)</description>
+  </rule>
+  <rule id="100110" level="12">
+    <if_sid>594,750,598,752</if_sid>
+    <field name="file" type="pcre2">(?i)\\(Run|RunOnce|RunServices|RunServicesOnce|Winlogon|Image File Execution Options|AppInit_DLLs|AppCertDlls|Active Setup\\Installed Components|Policies\\Explorer\\Run)(\\|$)</field>
+    <field name="file" type="pcre2" negate="yes">(?i)\\Winlogon\\VolatileUserMgrKey(\\|$)</field>
+    <description>Registry autorun persistence modified/added: $(file)</description>
+    <mitre><id>T1547.001</id><id>T1546.012</id></mitre>
+    <group>persistence,registry,</group>
+  </rule>
+  <rule id="100111" level="12">
+    <if_sid>594,750,598,752</if_sid>
+    <field name="file" type="pcre2">(?i)\\Windows Defender\\(Exclusions|Real-Time Protection|Features|Windows Defender Exploit Guard|Spynet)(\\|$)</field>
+    <description>Defender tamper - exclusion/RTP/feature modified/added: $(file)</description>
+    <mitre><id>T1562.001</id></mitre>
+    <group>defense_evasion,registry,</group>
+  </rule>
+  <rule id="100117" level="7">
+    <if_sid>597,751</if_sid>
+    <field name="file" type="pcre2">(?i)\\(Run|RunOnce|RunServices|RunServicesOnce|Winlogon|Image File Execution Options|AppInit_DLLs|AppCertDlls|Active Setup\\Installed Components|Policies\\Explorer\\Run)(\\|$)</field>
+    <field name="file" type="pcre2" negate="yes">(?i)\\Winlogon\\VolatileUserMgrKey(\\|$)</field>
+    <description>Registry autorun entry DELETED (persistence cleanup?): $(file)</description>
+    <mitre><id>T1070.009</id><id>T1112</id></mitre>
+    <group>persistence,registry,</group>
+  </rule>
+  <rule id="100121" level="0">
+    <if_sid>100110,100111</if_sid>
+    <match type="pcre2">(?i)Changed attributes:(?![^\n]*(?:md5|sha1|sha256))</match>
+    <description>Registry key/value churn (mtime/ownership only, no hash change) - suppressed via raw-log match (2026-07-10: field-based gate did not decode live, switched to &lt;match&gt;)</description>
+    <group>noise-suppression,local,registry,</group>
+  </rule>
+  <rule id="100118" level="0">
+    <if_sid>100110,100111</if_sid>
+    <field name="value_name" type="pcre2">(?i)(PerfCounter$|^LastLog(On|Off)|^AutoLogonChecked$)</field>
+    <description>Winlogon perf/logon-time value churn - suppressed (not persistence)</description>
+    <group>noise-suppression,local,registry,</group>
+  </rule>
+  <rule id="100119" level="3">
+    <if_sid>100110,100117</if_sid>
+    <field name="file" type="pcre2">(?i)\\CurrentVersion\\RunOnce$</field>
+    <field name="value_name" type="pcre2">(?i)^(msedge_cleanup_\{[0-9A-F-]+\}|Delete Cached (Standalone )?Update Binary)$</field>
+    <options>no_full_log</options>
+    <description>RunOnce housekeeping value added/deleted (Edge/WU cleanup) - reviewed benign, logged low</description>
+    <group>noise-suppression,local,registry,</group>
+  </rule>
+  <rule id="100115" level="3">
+    <if_sid>100110</if_sid>
+    <field name="file" type="pcre2">(?i)\\Active Setup\\Installed Components\\</field>
+    <options>no_full_log</options>
+    <description>Active Setup component value churn (benign update/profile init) - logged low</description>
+    <group>noise-suppression,local,registry,</group>
+  </rule>
+</group>

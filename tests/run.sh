@@ -1,6 +1,8 @@
 #!/usr/bin/env bash
 # Load rules/*.xml into a throwaway Wazuh manager container, check syntax, replay every test case.
 # usage: tests/run.sh            (uses docker if its daemon answers, else podman)
+#   RULES_DIR=dir   load rules from dir instead of rules/ (used by tests/history.sh)
+#   CASES="a.json b.json"   run only these cases
 set -euo pipefail
 cd "$(dirname "$0")/.."
 IMAGE="${WAZUH_IMAGE:-docker.io/wazuh/wazuh-manager:4.14.4}"
@@ -14,7 +16,7 @@ work=$(mktemp -d); trap cleanup EXIT
 mkdir -p "$work/rules"
 cp tests/bridge.xml "$work/rules/1000-test-bridge.xml"
 shopt -s nullglob
-for f in rules/*.xml; do cp "$f" "$work/rules/"; done
+for f in "${RULES_DIR:-rules}"/*.xml; do cp "$f" "$work/rules/"; done
 while IFS=$'\t' read -r parent bridge; do
   [[ -z "$parent" || "$parent" == \#* ]] && continue
   for f in "$work"/rules/[a-z]*.xml; do
@@ -36,7 +38,7 @@ for _ in $(seq 1 60); do $E exec "$C" test -S $OSSEC/queue/sockets/logtest 2>/de
 
 # 3. replay every case: tests/cases/*.json = {event, log_format, location, expect_rule, expect_level, note}
 pass=0; fail=0
-for c in tests/cases/*.json; do
+for c in ${CASES:-tests/cases/*.json}; do
   ev=$(jq -r .event "$c"); fmt=$(jq -r '.log_format // "syslog"' "$c"); loc=$(jq -r '.location // "stdin"' "$c")
   want_id=$(jq -r .expect_rule "$c"); want_lvl=$(jq -r .expect_level "$c")
   $E cp "tests/$ev" "$C:/tmp/event"

@@ -1,0 +1,72 @@
+<!-- Rules as of 6 Jul 2026 (shadowing fixed; bare 'iex' still matches inside 'msiexec'). Historical version, kept to reproduce the regression. NOT for deployment. -->
+<group name="windows,process_creation,custom_4688,">
+  <rule id="100300" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)(winword|excel|outlook|powerpnt)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(cmd|powershell|pwsh|wscript|cscript|mshta|certutil|rundll32|regsvr32|bitsadmin)[.]exe$</field>
+    <description>Suspicious: Office application spawned a shell/interpreter (possible macro malware)</description>
+    <mitre><id>T1059</id><id>T1204.002</id></mitre>
+    <group>attack.execution,process_creation,</group>
+  </rule>
+
+  <rule id="100301" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(powershell|pwsh)[.]exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)-encodedcommand|-enc\b|frombase64string|hidden.*bypass|-nop\b</field>
+    <description>Suspicious: PowerShell launched with encoded/obfuscated arguments</description>
+    <mitre><id>T1059.001</id><id>T1027</id></mitre>
+    <group>attack.execution,defense_evasion,</group>
+  </rule>
+  <rule id="100302" level="3">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(AppData|Downloads|PerfLogs)\\</field>
+    <field name="win.eventdata.parentProcessName" negate="yes" type="pcre2">(?i)\\(Update|OfficeClickToRun|OneDrive|msedge|chrome|firefox|Teams|slack|Discord|Spotify|WebexHost|CiscoCollabHost)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" negate="yes" type="pcre2">(?i)\\+AppData\\+Local\\+Microsoft\\+Teams\\+current\\+Teams[.]exe$|\\+AppData\\+Local\\+Microsoft\\+Teams\\+Update[.]exe$|\\+AppData\\+Roaming\\+Zoom\\+bin\\+Zoom[.]exe$|\\+AppData\\+Local\\+WebEx\\+WebexHost[.]exe$</field>
+    <options>no_full_log</options>
+    <description>Process executed from user-writable path (AppData/Downloads/PerfLogs) - review</description>
+    <mitre><id>T1027</id></mitre>
+    <group>defense_evasion,process_creation,</group>
+  </rule>
+
+  <rule id="100303" level="12">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(mshta|certutil|regsvr32|rundll32|bitsadmin|wscript|cscript|msiexec|msbuild)[.]exe$</field>
+    <field name="win.eventdata.commandLine" type="pcre2">(?i)http|urlcache|scrobj|/u\s|/i:|frombase64string|iex|invoke-|[.]js|[.]vbs|[.]ps1|\\+(Users|Temp|Public|Downloads|Roaming|AppData|ProgramData)\\+[^,"]*[.]dll</field>
+    <description>Suspicious: LOLBin executed with suspicious arguments (living-off-the-land)</description>
+    <mitre><id>T1218</id></mitre>
+    <group>defense_evasion,execution,</group>
+  </rule>
+  <rule id="100304" level="0">
+    <if_sid>67027</if_sid>
+    <field name="win.system.severityValue">^AUDIT_SUCCESS$</field>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)(svchost|services|smss|wininit|winlogon|explorer|csrss|lsass|spoolsv|dwm|sihost|taskhostw|conhost|fontdrvhost)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)(system32|syswow64|program files|windowsapps)</field>
+    <field name="win.eventdata.newProcessName" negate="yes" type="pcre2">(?i)\\(powershell|pwsh|cmd|wscript|cscript|mshta|certutil|rundll32|regsvr32|bitsadmin|msbuild|installutil|regsvcs|regasm)[.]exe$</field>
+    <field name="win.eventdata.commandLine" negate="yes" type="pcre2">(?i)-enc|encodedcommand|frombase64|-nop\b|hidden|iex|invoke-|downloadstring|downloadfile|urlcache|scrobj</field>
+    <options>no_full_log</options>
+    <description>Benign process creation: system/signed path from expected parent (suppressed)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+  <rule id="100308" level="0">
+    <if_sid>67027</if_sid>
+    <field name="win.eventdata.parentProcessName" type="pcre2">(?i)\\(wazuh-agent|ossec-agent)[.]exe$</field>
+    <field name="win.eventdata.newProcessName" type="pcre2">(?i)\\(powershell|wmic|auditpol|wevtutil|secedit|netstat|net1?)[.]exe$</field>
+    <options>no_full_log</options>
+    <description>Wazuh SCA/self-monitoring process (suppressed)</description>
+    <group>noise-suppression,windows,</group>
+  </rule>
+  <rule id="100305" level="3">
+    <if_sid>67027</if_sid>
+    <field name="win.system.severityValue">^AUDIT_SUCCESS$</field>
+    <options>no_full_log</options>
+    <description>Process created (success) - unclassified</description>
+    <group>process_creation,unclassified,</group>
+  </rule>
+
+  <rule id="100306" level="6">
+    <if_sid>67027</if_sid>
+    <field name="win.system.severityValue">^AUDIT_FAILURE$</field>
+    <description>Process creation failed (AUDIT_FAILURE) - review</description>
+    <group>process_creation,failed,</group>
+  </rule>
+</group>
