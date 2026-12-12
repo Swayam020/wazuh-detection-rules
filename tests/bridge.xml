@@ -1,0 +1,15 @@
+<!-- TEST-ONLY. Never deploy.
+     Windows eventchannel and FIM registry decoders are internal to analysisd, so a replayed event
+     decodes as plain json and never reaches their stock parent rules. Each bridge rule below matches
+     the same event decoded as json; run.sh appends its id to every if_sid list that names the stock
+     parent (see bridges.tsv), in a throwaway copy of rules/ inside the container.
+     analysisd sorts rule files by name across ALL rule dirs, so this loads as 1000-test-bridge.xml:
+     after the stock 0xxx files, before the rules/ files (whose names must start with a letter). -->
+<group name="test_bridge,">
+  <rule id="199001" level="3">
+    <decoded_as>json</decoded_as>
+    <field name="win.system.eventID">^4688$</field>
+    <field name="win.system.keywords">^0x8020000000000000$</field>
+    <description>TEST BRIDGE: 4688 process created (stands in for stock 67027)</description>
+  </rule>
+</group>

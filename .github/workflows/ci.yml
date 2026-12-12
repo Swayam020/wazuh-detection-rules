@@ -1,0 +1,9 @@
+name: rules
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Replay test events against Wazuh 4.14.4
+        run: tests/run.sh

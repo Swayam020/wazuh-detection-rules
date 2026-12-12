@@ -1,0 +1,3 @@
+{"event": "events/example-sshd-failed.log", "log_format": "syslog", "location": "stdin",
+ "expect_rule": "5710", "expect_level": 5,
+ "note": "Harness self-test on a stock Wazuh rule. Delete once real cases exist."}
