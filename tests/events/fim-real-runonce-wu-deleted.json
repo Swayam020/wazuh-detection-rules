@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_deleted",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\RunOnce",
+ "value_name": "Delete Cached Standalone Update Binary",
+ "value_type": "REG_SZ"
+}

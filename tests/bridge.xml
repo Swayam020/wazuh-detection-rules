@@ -15,4 +15,37 @@
     <field name="win.system.eventID">^4688$</field>
     <description>TEST BRIDGE: 4688 process created (stands in for stock 67027)</description>
   </rule>
+  <!-- FIM registry. A replayed FIM event is a JSON object of the fields the internal syscheck decoder
+       produces ("file", "value_name", ...) plus a marker "fim_test" naming the stock decoder it stands for.
+       Level 0, mirroring the overwritten baselines in rules/windows-registry-persistence.xml. -->
+  <rule id="199010" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_key_modified$</field>
+    <description>TEST BRIDGE: registry key modified (stands in for stock 594)</description>
+  </rule>
+  <rule id="199011" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_value_modified$</field>
+    <description>TEST BRIDGE: registry value modified (stands in for stock 750)</description>
+  </rule>
+  <rule id="199012" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_key_added$</field>
+    <description>TEST BRIDGE: registry key added (stands in for stock 598)</description>
+  </rule>
+  <rule id="199013" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_value_added$</field>
+    <description>TEST BRIDGE: registry value added (stands in for stock 752)</description>
+  </rule>
+  <rule id="199014" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_key_deleted$</field>
+    <description>TEST BRIDGE: registry key deleted (stands in for stock 597)</description>
+  </rule>
+  <rule id="199015" level="0">
+    <decoded_as>json</decoded_as>
+    <field name="fim_test">^registry_value_deleted$</field>
+    <description>TEST BRIDGE: registry value deleted (stands in for stock 751)</description>
+  </rule>
 </group>

@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_added",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows\\CurrentVersion\\Run",
+ "value_name": "Updater",
+ "value_type": "REG_SZ"
+}

@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_modified",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\ExampleVendor\\Settings",
+ "value_name": "LastCheck",
+ "value_type": "REG_SZ"
+}

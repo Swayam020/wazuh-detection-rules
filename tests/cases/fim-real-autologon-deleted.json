@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-real-autologon-deleted.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100117",
+ "expect_level": 7,
+ "note": "Real FIM alert, scrubbed; replayed as its decoded fields (see tests/bridge.xml). AutoAdminLogon deleted under Winlogon -> L7 review."
+}

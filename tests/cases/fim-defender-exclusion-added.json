@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-defender-exclusion-added.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100111",
+ "expect_level": 12,
+ "note": "SYNTHETIC FIM event (decoded fields). Defender path exclusion added: tamper."
+}

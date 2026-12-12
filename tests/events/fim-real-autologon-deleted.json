@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_deleted",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Windows NT\\CurrentVersion\\Winlogon",
+ "value_name": "AutoAdminLogon",
+ "value_type": "REG_SZ"
+}

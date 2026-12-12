@@ -1,0 +1,8 @@
+{
+ "event": "events/apparmor-snap-sys-admin.log",
+ "log_format": "syslog",
+ "location": "/var/log/syslog",
+ "expect_rule": "100146",
+ "expect_level": 10,
+ "note": "SYNTHETIC: the real event's format with profile/capability edited. A sandboxed app asking for sys_admin: possible escape -> re-escalated."
+}

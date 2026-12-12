@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-real-runonce-wu-added.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "100119",
+ "expect_level": 3,
+ "note": "Real FIM alert, scrubbed; replayed as its decoded fields (see tests/bridge.xml). Windows Update RunOnce housekeeping value added -> logged low."
+}

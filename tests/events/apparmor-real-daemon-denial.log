@@ -1,0 +1,1 @@
+Jul 24 06:48:43 linux-ws01 kernel: audit: type=1400 audit(1784875723.644:8101): apparmor="DENIED" operation="capable" class="cap" profile="/usr/sbin/cupsd" pid=696086 comm="cupsd" capability=12  capname="net_admin"

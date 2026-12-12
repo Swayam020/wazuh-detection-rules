@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-run-key-mtime-only.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "199010",
+ "expect_level": 0,
+ "note": "SYNTHETIC FIM event (decoded fields). Regression: key-modified events carry only mtime churn. When 594 was in 100110's if_sid, every Run-key timestamp change fired L12. Now stays on the L0 baseline (bridge 199010 = stock 594)."
+}

@@ -1,0 +1,8 @@
+{
+ "event": "events/fim-volatile-user-mgr-key.json",
+ "log_format": "json",
+ "location": "syscheck",
+ "expect_rule": "199013",
+ "expect_level": 0,
+ "note": "SYNTHETIC FIM event (decoded fields). Per-logon VolatileUserMgrKey churn: excluded from 100110, stays on the L0 baseline (bridge 199013 = stock 752)."
+}

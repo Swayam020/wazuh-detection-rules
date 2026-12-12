@@ -1,0 +1,119 @@
+<!--
+  Windows registry integrity monitoring (Wazuh FIM / syscheck), Wazuh 4.14.
+
+  Design: suppress everything, then re-escalate by location. The six stock registry FIM rules are
+  overwritten to L0, so routine registry churn produces no alerts. Detections are children of those
+  baselines and fire only for persistence and tamper locations. Benign churn inside those locations
+  is handled by grandchildren, which override deterministically.
+
+  Lesson: suppression keys off if_sid chain membership, never off text or field matching. A field-based
+  "churn gate" that referenced a field the decoder did not populate silently broke suppression for days.
+
+  The FIM path field is "file"; the registry value name is "value_name".
+-->
+<group name="registry,syscheck,local,">
+
+  <!-- ============ BASELINES: every registry change -> L0 ============ -->
+
+  <!-- Key modified carries only mtime churn (no value content), so it has no children at all:
+       an escalation child on it fired L12 on every key timestamp change in autorun paths. -->
+  <rule id="594" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_modified</decoded_as>
+    <description>Registry key change - baseline suppressed (not escalated: mtime-only churn)</description>
+  </rule>
+
+  <rule id="750" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_modified</decoded_as>
+    <description>Registry value change - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+
+  <rule id="598" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_added</decoded_as>
+    <description>Registry key added - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+
+  <rule id="752" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_added</decoded_as>
+    <description>Registry value added - baseline suppressed (escalates via 100110/100111)</description>
+  </rule>
+
+  <rule id="597" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_key_deleted</decoded_as>
+    <description>Registry key deleted - baseline suppressed (escalates via 100117)</description>
+  </rule>
+
+  <rule id="751" level="0" overwrite="yes">
+    <category>ossec</category>
+    <decoded_as>syscheck_registry_value_deleted</decoded_as>
+    <description>Registry value deleted - baseline suppressed (escalates via 100117)</description>
+  </rule>
+
+  <!-- ============ RE-ESCALATION by location ============ -->
+
+  <!-- Autorun location added or modified. VolatileUserMgrKey is per-logon churn. -->
+  <rule id="100110" level="12">
+    <if_sid>750,598,752</if_sid>
+    <field name="file" type="pcre2">(?i)\\(Run|RunOnce|RunServices|RunServicesOnce|Winlogon|Image File Execution Options|AppInit_DLLs|AppCertDlls|Active Setup\\Installed Components|Policies\\Explorer\\Run)(\\|$)</field>
+    <field name="file" type="pcre2" negate="yes">(?i)\\Winlogon\\VolatileUserMgrKey(\\|$)</field>
+    <description>Registry autorun persistence modified/added: $(file)</description>
+    <mitre><id>T1547.001</id><id>T1546.012</id></mitre>
+    <group>persistence,registry,</group>
+  </rule>
+
+  <!-- Defender tamper surface added or modified. Routine Policy Manager GPO churn is not matched. -->
+  <rule id="100111" level="12">
+    <if_sid>750,598,752</if_sid>
+    <field name="file" type="pcre2">(?i)\\Windows Defender\\(Exclusions|Real-Time Protection|Features|Windows Defender Exploit Guard|Spynet)(\\|$)</field>
+    <description>Defender tamper - exclusion/RTP/feature modified/added: $(file)</description>
+    <mitre><id>T1562.001</id></mitre>
+    <group>defense_evasion,registry,</group>
+  </rule>
+
+  <!-- Autorun entry deleted: possible persistence cleanup. L7, not L12: RunOnce is consumed at
+       boot by design and uninstallers remove Run values. -->
+  <rule id="100117" level="7">
+    <if_sid>597,751</if_sid>
+    <field name="file" type="pcre2">(?i)\\(Run|RunOnce|RunServices|RunServicesOnce|Winlogon|Image File Execution Options|AppInit_DLLs|AppCertDlls|Active Setup\\Installed Components|Policies\\Explorer\\Run)(\\|$)</field>
+    <field name="file" type="pcre2" negate="yes">(?i)\\Winlogon\\VolatileUserMgrKey(\\|$)</field>
+    <description>Registry autorun entry DELETED (persistence cleanup?): $(file)</description>
+    <mitre><id>T1070.009</id><id>T1112</id></mitre>
+    <group>persistence,registry,</group>
+  </rule>
+
+  <!-- ============ BENIGN CHURN inside escalated locations ============ -->
+
+  <!-- Winlogon logon-time / perf-counter values change at every logoff. -->
+  <rule id="100118" level="0">
+    <if_sid>100110,100111</if_sid>
+    <field name="value_name" type="pcre2">(?i)(PerfCounter$|^LastLog(On|Off)|^AutoLogonChecked$)</field>
+    <description>Winlogon perf/logon-time value churn - suppressed (not persistence)</description>
+    <group>noise-suppression,registry,</group>
+  </rule>
+
+  <!-- Edge / Windows Update RunOnce housekeeping: added at update time, deleted at boot.
+       L3, not L0: the value name is attacker-choosable, so keep a record. -->
+  <rule id="100119" level="3">
+    <if_sid>100110,100117</if_sid>
+    <field name="file" type="pcre2">(?i)\\CurrentVersion\\RunOnce$</field>
+    <field name="value_name" type="pcre2">(?i)^(msedge_cleanup_\{[0-9A-F-]+\}|Delete Cached (Standalone )?Update Binary)$</field>
+    <options>no_full_log</options>
+    <description>RunOnce housekeeping value added/deleted (Edge/WU cleanup) - reviewed benign, logged low</description>
+    <group>noise-suppression,registry,</group>
+  </rule>
+
+  <!-- Active Setup component churn from browser/Windows updates and first-run profile init.
+       L3, not L0: StubPath is attacker-choosable (same reasoning as 100119). -->
+  <rule id="100115" level="3">
+    <if_sid>100110</if_sid>
+    <field name="file" type="pcre2">(?i)\\Active Setup\\Installed Components\\</field>
+    <options>no_full_log</options>
+    <description>Active Setup component value churn (benign update/profile init) - logged low</description>
+    <group>noise-suppression,registry,</group>
+  </rule>
+
+</group>

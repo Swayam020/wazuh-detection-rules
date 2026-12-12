@@ -1,0 +1,6 @@
+{
+ "fim_test": "registry_value_modified",
+ "file": "HKEY_LOCAL_MACHINE\\Software\\Microsoft\\Active Setup\\Installed Components\\{AFE6A462-C574-4B8A-AF43-4CC60DF4563B}",
+ "value_name": "StubPath",
+ "value_type": "REG_SZ"
+}
