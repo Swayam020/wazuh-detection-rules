@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-teams-real-path.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100307",
+ "expect_level": 0,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. Teams at its exact install path -> suppressed."
+}

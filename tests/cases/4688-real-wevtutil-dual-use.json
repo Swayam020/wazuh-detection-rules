@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-real-wevtutil-dual-use.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100305",
+ "expect_level": 3,
+ "note": "Real event, scrubbed; message text removed. wevtutil is dual-use: never suppressed by path, stays on the floor."
+}

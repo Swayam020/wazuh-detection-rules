@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-real-appdata-app.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100302",
+ "expect_level": 3,
+ "note": "Real event, scrubbed; message text removed. Desktop app installed per-user in AppData, not on the allowlist -> L3 review."
+}

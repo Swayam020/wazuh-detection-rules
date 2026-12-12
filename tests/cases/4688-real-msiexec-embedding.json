@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-real-msiexec-embedding.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100305",
+ "expect_level": 3,
+ "note": "Real event, scrubbed; message text removed. Regression for the iex bug: this exact event fired 100303 L12 in production because 'iex' matched inside 'msiexec'. With \\biex\\b it lands on the floor."
+}

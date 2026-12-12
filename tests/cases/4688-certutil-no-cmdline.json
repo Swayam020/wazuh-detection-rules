@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-certutil-no-cmdline.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100305",
+ "expect_level": 3,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. commandLine field absent (agent without command-line auditing). No detection can fire, but certutil is dual-use so it stays visible on the floor."
+}

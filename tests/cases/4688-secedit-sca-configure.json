@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-secedit-sca-configure.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100310",
+ "expect_level": 10,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. secedit policy write from the same chain -> re-escalated."
+}

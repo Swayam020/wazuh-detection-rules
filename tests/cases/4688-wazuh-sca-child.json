@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-wazuh-sca-child.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100308",
+ "expect_level": 0,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. The Wazuh agent's own SCA check -> suppressed."
+}

@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-secedit-agent-configure.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100310",
+ "expect_level": 10,
+ "note": "SYNTHETIC: real 4688 event with process fields edited. secedit policy write whose parent is the Wazuh agent itself. Regression: 100308 listed secedit and silenced this at L0 before 100309/100310 could see it."
+}

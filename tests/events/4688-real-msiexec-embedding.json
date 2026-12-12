@@ -1,0 +1,36 @@
+{
+ "win": {
+  "system": {
+   "providerName": "Microsoft-Windows-Security-Auditing",
+   "providerGuid": "{54849625-5478-4994-a5ba-3e3b0328c30d}",
+   "eventID": "4688",
+   "version": "2",
+   "level": "0",
+   "task": "13312",
+   "opcode": "0",
+   "keywords": "0x8020000000000000",
+   "systemTime": "2026-07-13T05:08:57.9716029Z",
+   "eventRecordID": "12960068",
+   "processID": "4",
+   "threadID": "1128",
+   "channel": "Security",
+   "computer": "WS-EXAMPLE01",
+   "severityValue": "AUDIT_SUCCESS"
+  },
+  "eventdata": {
+   "subjectUserSid": "S-1-5-18",
+   "subjectUserName": "WS-EXAMPLE01$",
+   "subjectDomainName": "WORKGROUP",
+   "subjectLogonId": "0x3e7",
+   "newProcessId": "0x2060",
+   "newProcessName": "C:\\\\Windows\\\\SysWOW64\\\\msiexec.exe",
+   "tokenElevationType": "%%1936",
+   "processId": "0x11c8",
+   "commandLine": "c:\\\\Windows\\\\syswow64\\\\MsiExec.exe -Embedding 3632C20F817DF59A9CF56BA94BE491F4 E Global\\\\MSI0000",
+   "targetUserSid": "S-1-0-0",
+   "targetLogonId": "0x0",
+   "parentProcessName": "C:\\\\Windows\\\\System32\\\\msiexec.exe",
+   "mandatoryLabel": "S-1-16-16384"
+  }
+ }
+}

@@ -1,0 +1,8 @@
+{
+ "event": "events/4688-real-svchost.json",
+ "log_format": "json",
+ "location": "EventChannel",
+ "expect_rule": "100304",
+ "expect_level": 0,
+ "note": "Real event, scrubbed; message text removed. svchost from System32: trusted path, not dual-use -> suppressed."
+}
